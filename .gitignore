@@ -1,0 +1,7 @@
+# Standard ignores for a static site — no dependencies or build output
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+build/
+*.log

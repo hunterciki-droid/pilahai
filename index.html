@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="PilahAI — AI Waste Sorting Assistant. Snap a photo of a waste item, get instant sorting guidance, and track your recycling impact.">
+<title>PilahAI — AI Waste Sorting Assistant</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" aria-hidden="true">
+          <path d="M16 3 L27 25 H5 Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M13 20 h6 M14.5 16.5 h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div>
+        <h1>PilahAI</h1>
+        <p class="tagline">AI Waste Sorting Assistant</p>
+      </div>
+    </div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="scan" type="button">Scan</button>
+      <button class="nav-btn" data-view="log" type="button">My Log</button>
+      <button class="nav-btn" data-view="dropoff" type="button">Where to Recycle</button>
+      <button class="nav-btn" data-view="settings" type="button">Settings</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ============ SCAN VIEW ============ -->
+  <section id="view-scan" class="view active" aria-labelledby="scan-heading">
+    <div class="hero">
+      <h2 id="scan-heading">What is this waste?</h2>
+      <p class="hero-sub">Snap a photo and PilahAI tells you which bin it goes in, how to dispose of it safely, and what you save by recycling it.</p>
+    </div>
+
+    <div class="scan-layout">
+      <div class="scan-panel">
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept="image/*" capture="environment" class="visually-hidden" aria-label="Upload a photo of a waste item">
+          <div class="upload-inner" id="uploadInner">
+            <svg viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true" class="upload-icon">
+              <rect x="6" y="10" width="36" height="28" rx="4" stroke="currentColor" stroke-width="2.5"/>
+              <circle cx="18" cy="20" r="4" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M8 34 L18 24 L26 31 L32 25 L40 33" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p class="upload-title">Upload a photo of a waste item</p>
+            <p class="upload-hint">JPG, PNG or WebP. On mobile you can use the camera.</p>
+            <button type="button" class="btn btn-primary" id="choosePhotoBtn">Choose photo</button>
+            <p class="upload-or">or drag &amp; drop an image here</p>
+          </div>
+          <div class="preview-wrap hidden" id="previewWrap">
+            <img id="previewImg" alt="Preview of the waste item you uploaded">
+            <div class="preview-actions">
+              <button type="button" class="btn btn-primary" id="analyzeBtn">Analyze this item</button>
+              <button type="button" class="btn btn-ghost" id="removePhotoBtn">Remove photo</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="scanStatus" class="status hidden" role="status" aria-live="polite"></div>
+
+        <div id="resultCard" class="result-card hidden" aria-live="polite">
+          <div class="result-head">
+            <div>
+              <p class="result-eyebrow" id="resultEyebrow">AI result</p>
+              <h3 id="resultItem">—</h3>
+            </div>
+            <span class="category-badge" id="resultCategory">—</span>
+          </div>
+          <p id="demoNote" class="demo-note hidden">Demo — sample result, no AI call.</p>
+          <dl class="result-facts">
+            <div class="fact">
+              <dt>Recyclable</dt>
+              <dd id="resultRecyclable">—</dd>
+            </div>
+            <div class="fact">
+              <dt>Goes in the</dt>
+              <dd id="resultBin">—</dd>
+            </div>
+            <div class="fact">
+              <dt>Confidence</dt>
+              <dd id="resultConfidence">—</dd>
+            </div>
+            <div class="fact">
+              <dt>CO&#8322; saved</dt>
+              <dd id="resultCo2">—</dd>
+            </div>
+          </dl>
+          <div class="result-section">
+            <h4>How to dispose of it</h4>
+            <ol id="resultSteps" class="steps"></ol>
+          </div>
+          <div class="result-section">
+            <h4>Reuse idea</h4>
+            <p id="resultReuse">—</p>
+          </div>
+          <p id="resultHazard" class="hazard hidden"></p>
+          <button type="button" class="btn btn-secondary" id="scanAnotherBtn">Scan another item</button>
+        </div>
+      </div>
+
+      <aside class="demo-panel" aria-labelledby="demo-heading">
+        <h3 id="demo-heading">No API key? Try a demo item</h3>
+        <p>Tap a sample to see exactly what a real scan returns. No AI call is made.</p>
+        <div class="sample-grid" id="sampleGrid"></div>
+      </aside>
+    </div>
+
+    <section class="how-it-works" aria-labelledby="how-heading">
+      <h3 id="how-heading">How it works</h3>
+      <ol class="how-steps">
+        <li>
+          <span class="how-num" aria-hidden="true">1</span>
+          <strong>Photograph it</strong>
+          <p>Take a clear photo of one waste item against a plain background.</p>
+        </li>
+        <li>
+          <span class="how-num" aria-hidden="true">2</span>
+          <strong>AI identifies it</strong>
+          <p>Gemini vision classifies the material, bin color, and safe disposal steps.</p>
+        </li>
+        <li>
+          <span class="how-num" aria-hidden="true">3</span>
+          <strong>Sort &amp; track it</strong>
+          <p>Every scan is logged so you can see your landfill diversion and CO&#8322; savings grow.</p>
+        </li>
+      </ol>
+    </section>
+  </section>
+
+  <!-- ============ LOG VIEW ============ -->
+  <section id="view-log" class="view" aria-labelledby="log-heading">
+    <div class="page-head">
+      <h2 id="log-heading">My Waste Log</h2>
+      <button type="button" class="btn btn-danger-outline" id="clearLogBtn">Clear log</button>
+    </div>
+    <p class="page-sub">Every scan is stored only in your browser (localStorage). Nothing leaves your device.</p>
+
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <p class="stat-value" id="statTotal">0</p>
+        <p class="stat-label">Items scanned</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-value" id="statDiverted">0%</p>
+        <p class="stat-label">Diverted from landfill</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-value" id="statCo2">0 g</p>
+        <p class="stat-label">Estimated CO&#8322; saved</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-value" id="statDemo">0</p>
+        <p class="stat-label">Demo scans</p>
+      </div>
+    </div>
+
+    <h3 class="section-title">Breakdown by category</h3>
+    <div id="categoryChart" class="chart" role="img" aria-label="Bar chart of scanned items by category"></div>
+    <p id="chartEmpty" class="empty-note">No scans yet — scan an item or try a demo to see your breakdown here.</p>
+
+    <h3 class="section-title">History</h3>
+    <ul id="logList" class="log-list"></ul>
+    <p id="logEmpty" class="empty-note">Your log is empty.</p>
+  </section>
+
+  <!-- ============ DROP-OFF VIEW ============ -->
+  <section id="view-dropoff" class="view" aria-labelledby="dropoff-heading">
+    <div class="page-head">
+      <h2 id="dropoff-heading">Where to Recycle — Jakarta</h2>
+    </div>
+    <p class="page-sub">Community-sourced list of drop-off points and waste banks. Verify opening hours and accepted materials before visiting.</p>
+
+    <div class="filter-row">
+      <label for="materialFilter">Filter by material accepted</label>
+      <select id="materialFilter">
+        <option value="all">All materials</option>
+        <option value="Plastic">Plastic</option>
+        <option value="Paper">Paper / Cardboard</option>
+        <option value="Metal">Metal</option>
+        <option value="Glass">Glass</option>
+        <option value="E-waste">E-waste</option>
+        <option value="Organic">Organic</option>
+        <option value="Textile">Textile</option>
+      </select>
+    </div>
+
+    <div id="dropoffList" class="dropoff-list"></div>
+    <p id="dropoffEmpty" class="empty-note hidden">No drop-off point in this list accepts that material yet.</p>
+  </section>
+
+  <!-- ============ SETTINGS VIEW ============ -->
+  <section id="view-settings" class="view" aria-labelledby="settings-heading">
+    <div class="page-head">
+      <h2 id="settings-heading">Settings</h2>
+    </div>
+
+    <div class="settings-card">
+      <h3>Google Gemini API key</h3>
+      <p>Live AI analysis uses Google Gemini (gemini-2.5-flash) with <strong>your own free API key</strong>. The key is stored only in this browser's localStorage and is sent only to Google's Generative Language API. It is never sent anywhere else and never leaves your device except for that call.</p>
+      <form id="apiKeyForm">
+        <label for="apiKeyInput">Gemini API key</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off" spellcheck="false">
+        <p class="field-hint" id="apiKeyStatus">No API key saved. Demo mode is active.</p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save key</button>
+          <button type="button" class="btn btn-ghost" id="removeKeyBtn">Remove key</button>
+          <button type="button" class="btn btn-ghost" id="toggleKeyBtn" aria-label="Show or hide API key">Show key</button>
+        </div>
+      </form>
+      <h4>How to get a free key</h4>
+      <ol class="key-steps">
+        <li>Go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and sign in with a Google account.</li>
+        <li>Click <strong>Create API key</strong>.</li>
+        <li>Copy the key and paste it above. The free tier covers casual personal use.</li>
+      </ol>
+    </div>
+
+    <div class="settings-card">
+      <h3>Your data</h3>
+      <p>Scans are saved in localStorage on this device only. Clearing the log in the My Log view removes them. Removing the API key above deletes it from this browser.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>PilahAI — built for the <strong>Arbiter Hacks V1</strong> theme track <strong>"Rethinking Waste"</strong>.</p>
+  <p class="footer-note">Sorting guidance is an AI estimate. Hazardous and electronic waste should always be handled through official collection channels. Drop-off listings are community-sourced — verify before visiting.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
