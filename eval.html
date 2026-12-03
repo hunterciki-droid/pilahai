@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PilahAI — Eval Harness</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">♻️ PilahAI</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-btn" href="index.html">← Back to app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>PilahAI Eval Harness</h1>
+    <p class="sub">Accuracy test for the live Gemini classifier. Nothing here is pre-written: every row below comes from a real API call made during this run.</p>
+
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li>Photograph waste items at home — any item: a PET Aqua bottle, a used cardboard box, a coffee sachet, a remote battery, a used cooking-oil bottle, a banana peel, anything.</li>
+      <li>Name each photo <code>&lt;category&gt;__&lt;item&gt;-&lt;nn&gt;.jpg</code> where <code>&lt;category&gt;</code> is one of <code>organik</code>, <code>anorganik</code>, <code>b3</code>, <code>residu</code> — e.g. <code>anorganik__pet-aqua-bottle-01.jpg</code>, <code>b3__aa-battery-01.jpg</code>, <code>organik__banana-peel-01.jpg</code>. The part before <code>__</code> is the ground truth.</li>
+      <li>Make sure a Gemini API key is saved in the app's Settings (same browser — the harness reads the same key).</li>
+      <li>Choose the photos below and press <strong>Run eval</strong>. Calls are spaced 4 seconds apart to stay under the free-tier rate limit.</li>
+      <li>When it finishes, copy the Markdown report into <code>eval/RESULTS.md</code>.</li>
+    </ol>
+
+    <div class="key-sheet">
+      <label for="evalFiles"><strong>Photos to evaluate</strong> (multiple allowed)</label>
+      <input type="file" id="evalFiles" accept="image/*" multiple>
+      <div class="sheet-actions">
+        <button type="button" id="runEvalBtn" class="btn btn-primary">Run eval</button>
+        <button type="button" id="stopEvalBtn" class="btn btn-ghost" disabled>Stop</button>
+        <button type="button" id="copyMdBtn" class="btn btn-secondary" disabled>Copy Markdown report</button>
+        <button type="button" id="downloadMdBtn" class="btn btn-secondary" disabled>Download Markdown</button>
+      </div>
+      <p id="evalStatus" class="status-inline" role="status"></p>
+      <p id="evalProgress" class="eval-progress"></p>
+    </div>
+
+    <section id="evalResults" class="hidden">
+      <h2>Summary</h2>
+      <p id="evalSummary"></p>
+
+      <h2>Confusion matrix (4×4)</h2>
+      <p class="hint small">Rows = expected (ground truth from filename), columns = predicted. A split answer counts as correct if the expected category is one of its parts; a follow-up the harness cannot answer counts as unresolved.</p>
+      <div id="confusionWrap"></div>
+
+      <h2>Misses</h2>
+      <ul id="missList" class="log-list"></ul>
+
+      <h2>All rows</h2>
+      <div id="rowsWrap"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>PilahAI eval harness — results are measured live, never written by hand.</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script src="eval/eval.js"></script>
+</body>
+</html>
